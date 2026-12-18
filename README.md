@@ -1,5 +1,8 @@
 # HushBill — Private BNB Chain Invoicing & Auditor-Verifiable Receipts
 
+**Live app:** https://hushbill.vercel.app
+
+
 **BNB Chain Privacy Hackathon · NEAR Intents ("Confidential Payments") Track**
 
 HushBill lets teams, DAOs, and creators issue **BNB Smart Chain (USDT / USDC / BNB)** invoices, settle them confidentially via **NEAR Confidential Intents** (`intents.far`), enforce **Passkey Auto-Payout Policies** via the NEAR Agent API model, and give accountants, clients, or sponsors **selective-disclosure verifiable receipts** checked against the live public witnessed transparency log—without exposing the sender's treasury wallet, agent ID, or total payroll balance.
