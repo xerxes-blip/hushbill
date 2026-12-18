@@ -47,6 +47,8 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.label}
+                title={item.label}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   item.active
                     ? "bg-[#0B5CFF]/10 text-[#0B5CFF]"

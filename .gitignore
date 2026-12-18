@@ -11,6 +11,9 @@ node_modules/
 # Local runtime invoice store
 .data/
 
+# Local visual QA screenshots
+screenshots/
+
 # Next.js / Build outputs
 .next/
 out/

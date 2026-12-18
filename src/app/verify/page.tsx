@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import {
-  fetchTransparencyCheckpoint,
-  SAMPLE_VERIFIED_RECEIPTS,
-} from "@/lib/near-intents";
+import { fetchTransparencyCheckpoint } from "@/lib/near-intents";
+import { SAMPLE_VERIFIED_RECEIPTS } from "@/lib/receipts";
 import { VerifyReceiptClient } from "@/components/VerifyReceiptClient";
 
 export const dynamic = "force-dynamic";

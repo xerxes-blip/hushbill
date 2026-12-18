@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  fetchTransparencyCheckpoint,
-  SAMPLE_VERIFIED_RECEIPTS,
-  verifyReceiptOrReference,
-} from "@/lib/near-intents";
+import { fetchTransparencyCheckpoint } from "@/lib/near-intents";
+import { SAMPLE_VERIFIED_RECEIPTS, verifyReceiptOrReference } from "@/lib/receipts";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+function bad(error: string) {
+  return NextResponse.json({ verified: false, error }, { status: 400 });
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
 
 export async function GET() {
   const checkpoint = await fetchTransparencyCheckpoint();
@@ -23,37 +29,49 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  let body: unknown;
   try {
-    const body = (await req.json()) as Record<string, unknown>;
-    let receiptJson: unknown = undefined;
-    if (body.receiptJson) {
-      if (typeof body.receiptJson === "string") {
+    body = JSON.parse(await req.text());
+  } catch {
+    return bad("Request body must be valid JSON.");
+  }
+  if (!isPlainObject(body)) {
+    return bad("Request body must be a JSON object.");
+  }
+
+  let receiptJson: unknown = undefined;
+  if (body.receiptJson !== undefined && body.receiptJson !== null && body.receiptJson !== "") {
+    if (typeof body.receiptJson === "string") {
+      try {
         receiptJson = JSON.parse(body.receiptJson);
-      } else {
-        receiptJson = body.receiptJson;
+      } catch {
+        return bad("Receipt JSON could not be parsed. Paste the full receipt object issued by the NEAR Agent API.");
       }
+    } else {
+      receiptJson = body.receiptJson;
     }
+    if (!isPlainObject(receiptJson)) {
+      return bad("Receipt must be a JSON object (not an array, string or null).");
+    }
+  }
 
-    const reference = typeof body.reference === "string" ? body.reference : undefined;
-    const expectedReference =
-      typeof body.expectedReference === "string" && body.expectedReference.trim()
-        ? body.expectedReference.trim()
-        : undefined;
+  const reference = typeof body.reference === "string" ? body.reference : undefined;
+  const expectedReference =
+    typeof body.expectedReference === "string" && body.expectedReference.trim()
+      ? body.expectedReference.trim()
+      : undefined;
 
-    const result = await verifyReceiptOrReference({
-      receiptJson,
-      reference,
-      expectedReference,
-    });
+  if (receiptJson === undefined && !reference) {
+    return bad("Provide a receipt JSON or an invoice reference.");
+  }
 
+  try {
+    const result = await verifyReceiptOrReference({ receiptJson, reference, expectedReference });
     return NextResponse.json(result);
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      {
-        verified: false,
-        error: error instanceof Error ? error.message : "Invalid receipt JSON or request",
-      },
-      { status: 400 }
+      { verified: false, error: "Verification could not be completed. Please try again." },
+      { status: 500 }
     );
   }
 }

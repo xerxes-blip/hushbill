@@ -59,10 +59,14 @@ export const DEMO_INVOICES: HushInvoice[] = [
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "invoices.json");
 
+const TEST_ONLY_SIGNING_SECRET = "hushbill-test-only-signing-secret";
+
 function getSigningSecret(): string {
-  // Derives a stable HMAC key without ever exposing raw API keys
-  const seed = process.env.HUSHBILL_SIGNING_SECRET || "hushbill-v1-stateless-invoice-hmac";
-  return seed;
+  const secret = process.env.HUSHBILL_SIGNING_SECRET;
+  if (secret && secret.length >= 16) return secret;
+  // Fail closed everywhere except unit tests: never sign with a public fallback secret.
+  if (process.env.NODE_ENV === "test") return TEST_ONLY_SIGNING_SECRET;
+  throw new Error("Server is missing HUSHBILL_SIGNING_SECRET.");
 }
 
 function signPayload(b64Payload: string): string {
@@ -179,6 +183,8 @@ export function findInvoiceById(idOrToken: string): HushInvoice | null {
   );
 }
 
+export const MAX_INVOICE_AMOUNT = 10_000_000;
+
 export interface CreateInvoiceInput {
   issuerName: string;
   reference: string;
@@ -210,6 +216,9 @@ export function createInvoice(input: CreateInvoiceInput): HushInvoice {
   }
   if (!/^\d+(\.\d{1,6})?$/.test(amount) || Number(amount) <= 0) {
     throw new Error("Amount must be a positive number (up to 6 decimal places).");
+  }
+  if (Number(amount) > MAX_INVOICE_AMOUNT) {
+    throw new Error(`Amount must be at most ${MAX_INVOICE_AMOUNT.toLocaleString("en-US")}.`);
   }
 
   const base: Omit<HushInvoice, "shareToken"> = {

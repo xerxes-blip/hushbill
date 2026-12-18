@@ -14,11 +14,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import type {
-  AgentReceiptV1,
-  ReceiptVerificationResult,
-  TransparencyCheckpoint,
-} from "@/lib/near-intents";
+import type { TransparencyCheckpoint } from "@/lib/near-intents";
+import type { ReceiptVerificationResult } from "@/lib/receipts";
 
 interface SampleItem {
   id: string;
@@ -26,7 +23,7 @@ interface SampleItem {
   reference: string;
   humanAmount: string;
   assetSymbol: string;
-  receipt: AgentReceiptV1;
+  receipt: unknown;
 }
 
 export function VerifyReceiptClient({
@@ -317,9 +314,9 @@ export function VerifyReceiptClient({
                   >
                     {result.statusLabel}
                   </span>
-                  {result.mode === "VERIFIED_SAMPLE_DEMO" && (
+                  {result.mode === "SAMPLE_DEMO" && (
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md border border-blue-200 bg-blue-50 text-[#0B5CFF]">
-                      Sample Receipt (Demo Mode) · Live Log Checked
+                      Sample Receipt (Demo Mode) · SHA-256 Commitment Checked
                     </span>
                   )}
                 </div>
@@ -417,9 +414,9 @@ export function VerifyReceiptClient({
                       ) : (
                         <ShieldAlert className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                       )}
-                      <div>
+                      <div className="min-w-0 break-all">
                         <span className="font-semibold text-slate-900">{c.name}: </span>
-                        <span className="text-slate-600">{c.detail}</span>
+                        <span className="text-slate-600 break-all">{c.detail}</span>
                       </div>
                     </div>
                   ))}

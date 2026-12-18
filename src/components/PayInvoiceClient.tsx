@@ -18,7 +18,8 @@ import {
   Wallet,
 } from "lucide-react";
 import type { HushInvoice } from "@/lib/invoices";
-import { BSC_ASSETS, getDefaultPayerSymbol, type BscSymbol } from "@/lib/bsc-assets";
+import { BSC_ASSETS, getDefaultPayerSymbol, isValidEvmAddress, type BscSymbol } from "@/lib/bsc-assets";
+import { suggestInputAmount } from "@/lib/quote-amounts";
 import type { ConfidentialQuoteResult } from "@/lib/near-intents";
 import {
   DEFAULT_AUTO_PAYOUT_POLICY,
@@ -48,21 +49,21 @@ export function PayInvoiceClient({
     getDefaultPayerSymbol(invoice.asset)
   );
   const [confidentiality, setConfidentiality] = useState<"basic" | "advanced">("basic");
-  const [refundTo, setRefundTo] = useState(invoice.recipient);
+  const [refundTo, setRefundTo] = useState("");
 
-  const suggestedInputAmount = useMemo(() => {
-    const invNum = Number(invoice.amount) || 1;
-    const invUsd = invNum * BSC_ASSETS[invoice.asset].fallbackUsdPrice;
-    const payerPrice = BSC_ASSETS[payerAsset].fallbackUsdPrice;
-    const raw = invUsd / payerPrice;
-    if (payerAsset === "BNB") return Math.max(0.01, Number(raw.toFixed(4))).toString();
-    return Math.max(1, Number(raw.toFixed(2))).toString();
-  }, [invoice.amount, invoice.asset, payerAsset]);
+  const suggestedFor = (payer: BscSymbol) =>
+    suggestInputAmount(
+      { amount: invoice.amount, asset: invoice.asset },
+      payer === invoice.asset ? getDefaultPayerSymbol(invoice.asset) : payer
+    );
+
+  const suggestedInputAmount = useMemo(
+    () => suggestedFor(payerAsset),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [invoice.amount, invoice.asset, payerAsset]
+  );
 
   const [payAmount, setPayAmount] = useState(suggestedInputAmount);
-  useEffect(() => {
-    setPayAmount(suggestedInputAmount);
-  }, [suggestedInputAmount]);
 
   const [quote, setQuote] = useState<ConfidentialQuoteResult | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -103,6 +104,7 @@ export function PayInvoiceClient({
     const originSymbol = override?.origin ?? payerAsset;
     const amount = override?.amt ?? payAmount;
     const mode = override?.mode ?? confidentiality;
+    const refundForQuote = isValidEvmAddress(refundTo.trim()) ? refundTo.trim() : invoice.recipient;
 
     const effectiveOrigin: BscSymbol =
       originSymbol === invoice.asset ? getDefaultPayerSymbol(invoice.asset) : originSymbol;
@@ -118,7 +120,7 @@ export function PayInvoiceClient({
           destinationSymbol: invoice.asset,
           amount,
           recipient: invoice.recipient,
-          refundTo,
+          refundTo: refundForQuote,
           confidentiality: mode,
         }),
       });
@@ -134,14 +136,29 @@ export function PayInvoiceClient({
     }
   }
 
+  // When the payer asset or confidentiality mode changes, quote with the NEW suggested
+  // amount for that asset (never the previous asset's amount).
   useEffect(() => {
-    void fetchLiveQuote();
+    const nextAmount = suggestedFor(payerAsset);
+    setPayAmount(nextAmount);
+    void fetchLiveQuote({ origin: payerAsset, amt: nextAmount, mode: confidentiality });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payerAsset, confidentiality]);
 
   async function handleLiveSettle() {
-    setSettling(true);
+    const refund = refundTo.trim();
+    // Any new attempt clears the previous deposit panel so a stale address is never shown.
+    setSettlement(null);
     setSettleError(null);
+    if (!refund) {
+      setSettleError("Enter your BSC refund wallet (0x…) — used only if the deposit expires or fails.");
+      return;
+    }
+    if (!isValidEvmAddress(refund)) {
+      setSettleError("Refund address must be a valid BSC 0x wallet address that you control.");
+      return;
+    }
+    setSettling(true);
     try {
       const effectiveOrigin: BscSymbol =
         payerAsset === invoice.asset ? getDefaultPayerSymbol(invoice.asset) : payerAsset;
@@ -154,7 +171,7 @@ export function PayInvoiceClient({
           destinationSymbol: invoice.asset,
           amount: payAmount,
           recipient: invoice.recipient,
-          refundTo,
+          refundTo: refund,
           confidentiality,
           reference: invoice.reference,
         }),
@@ -165,6 +182,7 @@ export function PayInvoiceClient({
       }
       setSettlement(data);
     } catch (e) {
+      setSettlement(null);
       setSettleError(e instanceof Error ? e.message : "Settlement error");
     } finally {
       setSettling(false);
@@ -394,7 +412,10 @@ export function PayInvoiceClient({
                   {quote.originSymbol}
                 </span>
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+              <p className="pt-2 border-t border-slate-200 text-[11px] leading-relaxed text-slate-500">
+                Exact-input quote: you send exactly the input amount, and the recipient receives the quoted net output after swap and withdraw fees. Adjust the input if the output is slightly below the invoice amount.
+              </p>
+              <div className="flex items-center justify-between text-[11px] text-slate-500">
                 <span>1Click Correlation ID</span>
                 <span className="font-mono text-slate-700">
                   {quote.correlationId.slice(0, 18)}…
@@ -460,12 +481,15 @@ export function PayInvoiceClient({
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
-                  Refund BSC Address (if quote expires)
+                  Your Refund BSC Address (if the deposit expires)
                 </label>
                 <input
                   type="text"
                   value={refundTo}
                   onChange={(e) => setRefundTo(e.target.value)}
+                  placeholder="0x... (your BSC refund wallet)"
+                  autoComplete="off"
+                  spellCheck={false}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-[#0B5CFF] focus:outline-none"
                 />
               </div>
