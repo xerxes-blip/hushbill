@@ -232,14 +232,14 @@ export function HomeDashboard({ initialInvoices }: { initialInvoices: HushInvoic
                     Share this signed pay link or QR with your payer. Works statelessly on serverless deployments:
                   </p>
                   <div className="flex items-start gap-2">
-                    <textarea
-                      readOnly
-                      rows={6}
-                      value={created.shareUrl}
+                    <div
+                      role="textbox"
+                      aria-readonly="true"
                       aria-label="Signed invoice pay link"
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="flex-1 min-w-0 resize-none break-all rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] leading-relaxed font-mono text-slate-700"
-                    />
+                      className="flex-1 min-w-0 break-all rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] leading-relaxed font-mono text-slate-700"
+                    >
+                      {created.shareUrl}
+                    </div>
                     <button
                       type="button"
                       onClick={() => void copyLink(created.shareUrl)}
