@@ -234,7 +234,7 @@ export function HomeDashboard({ initialInvoices }: { initialInvoices: HushInvoic
                   <div className="flex items-start gap-2">
                     <textarea
                       readOnly
-                      rows={3}
+                      rows={6}
                       value={created.shareUrl}
                       aria-label="Signed invoice pay link"
                       onFocus={(e) => e.currentTarget.select()}
