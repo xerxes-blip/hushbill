@@ -221,35 +221,36 @@ export function HomeDashboard({ initialInvoices }: { initialInvoices: HushInvoic
                 </Link>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="flex items-start gap-4 min-w-0">
                 <img
                   src={created.qrDataUrl}
                   alt={`QR code for ${created.invoice.reference}`}
-                  className="h-28 w-28 rounded-lg border border-slate-200 bg-white p-1.5 shrink-0"
+                  className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg border border-slate-200 bg-white p-1.5 shrink-0"
                 />
-                <div className="flex-1 min-w-0 space-y-2 w-full">
-                  <p className="text-xs text-slate-600">
-                    Share this signed pay link or QR with your payer. Works statelessly on serverless deployments:
-                  </p>
-                  <div className="flex items-start gap-2">
-                    <div
-                      role="textbox"
-                      aria-readonly="true"
-                      aria-label="Signed invoice pay link"
-                      className="flex-1 min-w-0 break-all rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] leading-relaxed font-mono text-slate-700"
-                    >
-                      {created.shareUrl}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void copyLink(created.shareUrl)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
-                    >
-                      {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                      {copied ? "Copied" : "Copy"}
-                    </button>
-                  </div>
+                <p className="text-xs text-slate-600 leading-relaxed min-w-0 pt-1">
+                  Share this signed pay link or QR with your payer. Works statelessly on serverless deployments:
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 min-w-0 w-full">
+                <div
+                  role="textbox"
+                  aria-readonly="true"
+                  aria-label="Signed invoice pay link"
+                  title={created.shareUrl}
+                  tabIndex={0}
+                  className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] leading-relaxed font-mono text-slate-700"
+                >
+                  {created.shareUrl}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => void copyLink(created.shareUrl)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
               </div>
             </div>
           )}

@@ -10,3 +10,28 @@ body {
   color: #0f172a;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  header,
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  #auditor-receipt,
+  #live-mainnet {
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  a[href]::after {
+    content: "";
+  }
+}

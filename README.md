@@ -35,6 +35,9 @@ HushBill lets teams, DAOs, and creators issue **BNB Smart Chain (USDT / USDC / B
 - `/` — **Dashboard**: Live mainnet telemetry bar, interactive **Create Private Invoice** builder (generates stateless signed `/pay/[id]` URL + QR code), and 1-click judge demo invoices (`INV-2026-4471`, `INV-2026-4472`, `INV-2026-4473`).
 - `/pay/[id]` — **Confidential Pay Page**: Live 1Click confidential mainnet quotes (`basic` / `advanced`), live `dry: false` BSC deposit address + QR generator, honest ToS §7.1 privacy disclosure, and interactive **Passkey Auto-Payout Policy Guard**.
 - `/verify` — **Auditor-Verifiable Receipt Verifier**: Verify any Agent API v1 receipt JSON or invoice reference against the live witnessed transparency log checkpoint, showing side-by-side **Proved to Auditor** vs **Cryptographically Hidden** fields.
+  - **Verify Live Mainnet Settlement (HB-2026-LIVE-01)**: 1-click check of a real BSC mainnet NEAR Intents settlement via `POST /api/verify-mainnet` (BSC JSON-RPC receipts, ERC-20 Transfer decoding, privacy-break check, live witnessed checkpoint), with **Download Verified Receipt (.json)** and **Print / Save PDF Receipt** export.
+  - **Privacy & Threat Model** matrix. Full write-up: [THREAT-MODEL.md](./THREAT-MODEL.md).
+- `POST /api/verify-mainnet` — Verifies a BSC mainnet deposit/payout transaction pair for a confidential settlement.
 
 ---
 
